@@ -1,6 +1,7 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowRight,
+  Bell,
   CalendarDays,
   ChevronRight,
   Flame,
@@ -19,6 +20,7 @@ import {
   getWeeklyTonnage,
   getWeekDays,
 } from '../lib/atlasData'
+import { hasLoggedToday, isAfterReminderTime } from '../lib/reminders'
 
 function StatCard({ label, value, detail }) {
   return (
@@ -30,11 +32,34 @@ function StatCard({ label, value, detail }) {
   )
 }
 
-export default function Dashboard({ history, customExercises, firstName, onEditName, onSelectGroup, onNavigate }) {
+export default function Dashboard({
+  history,
+  customExercises,
+  firstName,
+  onEditName,
+  onSelectGroup,
+  onNavigate,
+  reminderPrefs,
+  onChangeReminderPrefs,
+  notificationPermission,
+  notificationPermissionLabel,
+  onRequestNotificationPermission,
+  onTestReminder,
+}) {
   const contarEjercicios = (group) => {
     const total = group.exerciseIds.length + customExercises.filter((item) => item.group === group.id).length
     return `${total} ${total === 1 ? 'ejercicio' : 'ejercicios'}`
   }
+
+  const [now, setNow] = useState(() => new Date())
+  const [bannerDismissed, setBannerDismissed] = useState(false)
+  const [testFeedback, setTestFeedback] = useState('')
+  const [requestingPermission, setRequestingPermission] = useState(false)
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 60000)
+    return () => window.clearInterval(id)
+  }, [])
 
   const stats = useMemo(
     () => ({
@@ -47,6 +72,39 @@ export default function Dashboard({ history, customExercises, firstName, onEditN
     }),
     [history],
   )
+
+  const loggedToday = useMemo(() => hasLoggedToday(history, now), [history, now])
+  const reminderTime = reminderPrefs?.time || '18:00'
+  const remindersEnabled = Boolean(reminderPrefs?.enabled)
+  const afterReminderTime = isAfterReminderTime(reminderTime, now)
+  const showReminderBanner = remindersEnabled && afterReminderTime && !loggedToday && !bannerDismissed
+
+  async function handleToggleReminders() {
+    const nextEnabled = !remindersEnabled
+    if (nextEnabled && notificationPermission === 'default') {
+      setRequestingPermission(true)
+      await onRequestNotificationPermission()
+      setRequestingPermission(false)
+    }
+    onChangeReminderPrefs({ enabled: nextEnabled })
+  }
+
+  async function handleTest() {
+    setTestFeedback('')
+    setRequestingPermission(true)
+    const result = await onTestReminder()
+    setRequestingPermission(false)
+    if (result?.ok) {
+      setTestFeedback('Notificación de prueba enviada.')
+    } else if (result?.reason === 'denied') {
+      setTestFeedback('Permiso bloqueado por el navegador.')
+    } else if (result?.reason === 'unsupported') {
+      setTestFeedback('Notificaciones no disponibles en este navegador.')
+    } else {
+      setTestFeedback('No se pudo enviar la prueba.')
+    }
+    window.setTimeout(() => setTestFeedback(''), 3000)
+  }
 
   const lastGroup = stats.lastSet
     ? MUSCLE_GROUPS.find((group) => group.id === stats.lastSet.muscle_group) ?? MUSCLE_GROUPS[0]
@@ -104,6 +162,40 @@ export default function Dashboard({ history, customExercises, firstName, onEditN
           detail={history.length ? 'Total en tu historial' : 'Aún no hay registros'}
         />
       </section>
+
+      {showReminderBanner && (
+        <section className="panel rounded-2xl p-5 sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 rounded-lg border border-[#f5f3ef]/10 bg-[#242220] p-2.5 text-[#b8d96a]">
+                <Bell className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-[14px] font-medium text-[#f5f3ef]">Aún no hay registro hoy</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-[#9a9692]">
+                  Son más de las <span className="num text-[#d6d2cd]">{reminderTime}</span>. Si entrenaste, registra tus series para no perder el seguimiento.
+                </p>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setBannerDismissed(true)}
+                className="rounded-lg px-3 py-2 text-[12px] font-medium text-[#8a8682] transition-colors hover:bg-[#242220] hover:text-[#d6d2cd]"
+              >
+                Ahora no
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('workout')}
+                className="rounded-lg bg-[#e6e2dd] px-4 py-2.5 text-[12px] font-semibold text-[#141312] transition-colors hover:bg-[#f5f3ef]"
+              >
+                Registrar sesión
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
 
       {stats.lastSet && (
         <section className="panel rounded-2xl p-6">
@@ -178,6 +270,75 @@ export default function Dashboard({ history, customExercises, firstName, onEditN
             )
           })}
         </div>
+      </section>
+
+      <section className="panel rounded-2xl p-5 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <Bell className="h-4 w-4 text-[#8a8682]" aria-hidden="true" />
+              <h2 className="font-display text-[15px] font-semibold text-[#f5f3ef]">Recordatorios</h2>
+            </div>
+            <p className="mt-1 text-[12px] leading-relaxed text-[#7a7672]">
+              Aviso diario opcional para registrar tu sesión. Sin servidor push: funciona cuando Atlas está abierto (o al abrirlo).
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={remindersEnabled}
+            onClick={handleToggleReminders}
+            className={`inline-flex w-fit items-center gap-2 rounded-lg border px-3 py-2 text-[12px] font-medium transition-colors ${
+              remindersEnabled
+                ? 'border-[#b8d96a]/30 bg-[#1f2418] text-[#d6e2bc]'
+                : 'border-[#f5f3ef]/12 bg-transparent text-[#a8a4a0] hover:bg-[#242220]'
+            }`}
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${remindersEnabled ? 'bg-[#b8d96a]' : 'bg-[#6f6b67]'}`} aria-hidden="true" />
+            {remindersEnabled ? 'Activados' : 'Desactivados'}
+          </button>
+        </div>
+
+        <div className="mt-5 grid gap-4 sm:grid-cols-[180px_1fr] sm:items-end">
+          <label className="block">
+            <span className="mb-1.5 block text-[12px] font-medium text-[#b8b4b0]">Hora preferida</span>
+            <input
+              type="time"
+              value={reminderTime}
+              onChange={(e) => onChangeReminderPrefs({ time: e.target.value || '18:00' })}
+              className="w-full rounded-lg border border-[#f5f3ef]/12 bg-[#141312] px-3 py-2.5 text-[13px] text-[#f5f3ef] outline-none transition-colors focus:border-[#b8d96a]/60"
+            />
+          </label>
+
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-[12px] text-[#8a8682]">
+                Permiso del navegador: <span className="text-[#d6d2cd]">{notificationPermissionLabel}</span>
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-[#6f6b67]">
+                {notificationPermission === 'denied'
+                  ? 'Está bloqueado. Habilítalo en la configuración del sitio del navegador.'
+                  : notificationPermission === 'unsupported'
+                    ? 'Este navegador no soporta notificaciones.'
+                    : loggedToday
+                      ? 'Hoy ya registraste una sesión; no se enviará el recordatorio.'
+                      : 'Si pasa la hora y no hay registro hoy, Atlas te lo recordará.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleTest}
+              disabled={requestingPermission || notificationPermission === 'unsupported'}
+              className="inline-flex w-fit items-center gap-2 rounded-lg border border-[#f5f3ef]/12 bg-transparent px-3 py-2 text-[12px] font-medium text-[#d6d2cd] transition-colors hover:bg-[#242220] disabled:opacity-50"
+            >
+              {requestingPermission ? 'Enviando...' : 'Enviar prueba'}
+            </button>
+          </div>
+        </div>
+
+        {testFeedback && (
+          <p className="mt-4 text-[12px] text-[#b8d96a]">{testFeedback}</p>
+        )}
       </section>
 
       <section className="panel rounded-2xl p-5 sm:p-6">

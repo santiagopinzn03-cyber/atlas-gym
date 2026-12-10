@@ -502,3 +502,49 @@ export function formatLongDate(date = new Date()) {
 export function formatWeight(value) {
   return new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(value)
 }
+
+
+export function formatRelativeDate(value) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return '—'
+  const now = new Date()
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const startOfDate = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+  const diffDays = Math.round((startOfToday - startOfDate) / 86400000)
+  if (diffDays === 0) return 'Hoy'
+  if (diffDays === 1) return 'Ayer'
+  if (diffDays > 1 && diffDays < 7) return `Hace ${diffDays} días`
+  return formatShortDate(date)
+}
+export function buildShareReport({ name, periodLabel, sets }) {
+  const list = [...(sets ?? [])].sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+  const byDay = new Map()
+  list.forEach((set) => {
+    const key = dateKey(new Date(set.created_at))
+    if (!byDay.has(key)) byDay.set(key, [])
+    byDay.get(key).push(set)
+  })
+
+  const totalVolume = list.reduce((acc, s) => acc + Number(s.weight_kg) * Number(s.reps), 0)
+  const sessions = byDay.size
+  const lines = []
+  lines.push(`Atlas — Resumen${name ? ` de ${name}` : ''}`)
+  lines.push(`Periodo: ${periodLabel}`)
+  if (list.length === 0) {
+    lines.push('Sin registros en este periodo.')
+  } else {
+    for (const [key, daySets] of byDay) {
+      const [y, m, d] = key.split('-').map(Number)
+      const label = formatShortDate(new Date(y, m - 1, d))
+      const byExercise = groupSetsByExercise(daySets)
+      byExercise.forEach((ex) => {
+        const series = ex.sets
+          .map((s) => `${formatWeight(s.weight_kg)} kg × ${s.reps}`)
+          .join(', ')
+        lines.push(`- ${label} · ${ex.name}: ${ex.sets.length} series (${series}) · ${formatKg(ex.volume)} kg`)
+      })
+    }
+  }
+  lines.push(`Total: ${formatKg(totalVolume)} kg · ${list.length} series · ${sessions} sesiones`)
+  return lines.join('\n')
+}

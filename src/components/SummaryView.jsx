@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import PeriodFilter from './PeriodFilter'
 import {
+  buildShareReport,
   formatKg,
   formatPeriodLabel,
   getComparisonLabel,
@@ -52,19 +53,40 @@ export default function SummaryView({ history, period, monthOffset, onPeriodChan
   const slides = [0, 1, 2]
 
   async function handleShare() {
-    const text = `Fuerza Pura · En ${periodoRelato} moví ${formatKg(data.tonnage)} kg en ${data.sessions} sesiones. Racha de ${data.streak} días. La fuerza se construye.`
+    const sets = getPeriodSets(history, period, monthOffset)
+    const text = buildShareReport({
+      name: 'mi entrenamiento',
+      periodLabel: formatPeriodLabel(period, monthOffset),
+      sets,
+    })
 
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Mi resumen en Atlas', text, url: window.location.href })
+        await navigator.share({ title: 'Resumen de Atlas', text })
         return
       }
       await navigator.clipboard.writeText(text)
-      setToast('Resumen copiado al portapapeles')
+      setToast('Resumen copiado')
     } catch (error) {
       if (error?.name !== 'AbortError') {
-        setToast('No se pudo compartir automáticamente')
+        setToast('No se pudo compartir')
       }
+    }
+    window.setTimeout(() => setToast(''), 3000)
+  }
+
+  async function handleCopy() {
+    const sets = getPeriodSets(history, period, monthOffset)
+    const text = buildShareReport({
+      name: 'mi entrenamiento',
+      periodLabel: formatPeriodLabel(period, monthOffset),
+      sets,
+    })
+    try {
+      await navigator.clipboard.writeText(text)
+      setToast('Resumen copiado')
+    } catch {
+      setToast('No se pudo copiar')
     }
     window.setTimeout(() => setToast(''), 3000)
   }

@@ -10,6 +10,7 @@ import {
   ShieldAlert,
   Trophy,
   UserRound,
+  Users,
 } from 'lucide-react'
 import AtlasLogin from './components/AtlasLogin'
 import Dashboard from './components/Dashboard'
@@ -17,13 +18,26 @@ import HistoryView from './components/HistoryView'
 import ProgressView from './components/ProgressView'
 import SummaryView from './components/SummaryView'
 import WorkoutView from './components/WorkoutView'
+import GroupView from './components/GroupView'
 import { MUSCLE_GROUPS } from './lib/atlasData'
 import { fetchCustomExercises, fetchHistory } from './lib/historyStore'
+import {
+  getNotificationPermission,
+  getReminderPermissionLabel,
+  hasLoggedToday,
+  isAfterReminderTime,
+  loadReminderPrefs,
+  pickDailyMessage,
+  requestNotificationPermission,
+  saveReminderPrefs,
+  todayKey,
+} from './lib/reminders'
 import { isSupabaseConfigured, supabase } from './supabaseClient'
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Inicio', icon: Home },
   { id: 'workout', label: 'Entrenar', icon: Dumbbell },
+  { id: 'group', label: 'Grupo', icon: Users },
   { id: 'history', label: 'Historial', icon: History },
   { id: 'progress', label: 'Progreso', icon: BarChart3 },
   { id: 'summary', label: 'Resumen', icon: Trophy },
@@ -134,6 +148,8 @@ export default function App() {
   const [profileName, setProfileName] = useState('')
   const [profileError, setProfileError] = useState('')
   const [profileSaving, setProfileSaving] = useState(false)
+  const [reminderPrefs, setReminderPrefs] = useState(() => loadReminderPrefs(null))
+  const [notificationPermission, setNotificationPermission] = useState(() => getNotificationPermission())
 
   const nombre = nombreDelUsuario(session?.user)
   const saludo = primerNombre(nombre)
@@ -205,6 +221,58 @@ export default function App() {
     setCustomExercises(exercises)
   }, [session])
 
+  useEffect(() => {
+    const userId = session?.user?.id ?? null
+    setReminderPrefs(loadReminderPrefs(userId))
+    setNotificationPermission(getNotificationPermission())
+  }, [session?.user?.id])
+
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return
+    navigator.serviceWorker.register('/sw.js').catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return undefined
+    function handleMessage(event) {
+      const data = event.data || {}
+      if (data.type === 'atlas:open' && typeof data.view === 'string') {
+        setView(data.view)
+      }
+    }
+    navigator.serviceWorker.addEventListener('message', handleMessage)
+    return () => navigator.serviceWorker.removeEventListener('message', handleMessage)
+  }, [])
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const open = params.get('open')
+      if (open === 'workout') {
+        setView('workout')
+        params.delete('open')
+        const next = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}${window.location.hash}`
+        window.history.replaceState({}, '', next)
+      }
+    } catch {
+      // ignore URL parsing errors
+    }
+  }, [])
+
+  useEffect(() => {
+    if (notificationPermission !== 'default') return undefined
+    if (typeof document === 'undefined') return undefined
+    function syncPermission() {
+      if (document.visibilityState === 'visible') setNotificationPermission(getNotificationPermission())
+    }
+    document.addEventListener('visibilitychange', syncPermission)
+    window.addEventListener('focus', syncPermission)
+    return () => {
+      document.removeEventListener('visibilitychange', syncPermission)
+      window.removeEventListener('focus', syncPermission)
+    }
+  }, [notificationPermission])
+
   const handleCustomExerciseAdded = useCallback((exercise) => {
     setCustomExercises((anterior) => [exercise, ...anterior])
   }, [])
@@ -213,6 +281,89 @@ export default function App() {
     setPeriod(nextPeriod)
     setMonthOffset(nextPeriod === 'month' ? nextMonthOffset : 0)
   }, [])
+
+  const updateReminderPrefs = useCallback((patch) => {
+    const userId = session?.user?.id ?? null
+    setReminderPrefs((current) => {
+      const next = { ...current, ...patch }
+      return saveReminderPrefs(userId, next)
+    })
+  }, [session?.user?.id])
+
+  const handleRequestNotificationPermission = useCallback(async () => {
+    const result = await requestNotificationPermission()
+    setNotificationPermission(result)
+    return result
+  }, [])
+
+  const showReminderNotification = useCallback(async ({ test = false } = {}) => {
+    if (!('serviceWorker' in navigator)) return { ok: false, reason: 'unsupported' }
+    const registration = await navigator.serviceWorker.ready
+    if (!registration?.showNotification) return { ok: false, reason: 'unsupported' }
+    const now = new Date()
+    const key = todayKey(now)
+    const alreadyLogged = hasLoggedToday(history, now)
+    const title = 'Atlas'
+    const body = test
+      ? (alreadyLogged
+        ? 'Prueba: ya registraste una sesión hoy. Buen trabajo.'
+        : 'Prueba: recordatorio activo. Cuando llegue la hora, Atlas te avisará para registrar tu sesión.')
+      : pickDailyMessage(key)
+
+    await registration.showNotification(title, {
+      body,
+      icon: '/brand/atlas-logo.jpg',
+      badge: '/brand/atlas-logo.jpg',
+      tag: test ? 'atlas-reminder-test' : 'atlas-daily-reminder',
+      renotify: Boolean(test),
+      data: { view: 'workout', url: '/?open=workout' },
+    })
+    if (!test) {
+      updateReminderPrefs({ lastNotifiedDate: key })
+    }
+    return { ok: true }
+  }, [history, updateReminderPrefs])
+
+  useEffect(() => {
+    if (!session) return undefined
+    if (!reminderPrefs.enabled) return undefined
+    if (notificationPermission !== 'granted') return undefined
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return undefined
+
+    let cancelled = false
+
+    async function maybeNotify() {
+      const now = new Date()
+      const key = todayKey(now)
+      if (reminderPrefs.lastNotifiedDate === key) return
+      if (!isAfterReminderTime(reminderPrefs.time, now)) return
+      if (hasLoggedToday(history, now)) return
+      try {
+        await showReminderNotification({ test: false })
+      } catch {
+        // ignore notification errors
+      }
+    }
+
+    maybeNotify()
+    const id = window.setInterval(() => {
+      if (!cancelled) maybeNotify()
+    }, 60000)
+
+    return () => {
+      cancelled = true
+      window.clearInterval(id)
+    }
+  }, [session, reminderPrefs.enabled, reminderPrefs.time, reminderPrefs.lastNotifiedDate, notificationPermission, history, showReminderNotification])
+
+  const handleTestReminder = useCallback(async () => {
+    let permission = notificationPermission
+    if (permission === 'default') {
+      permission = await handleRequestNotificationPermission()
+    }
+    if (permission !== 'granted') return { ok: false, reason: permission }
+    return showReminderNotification({ test: true })
+  }, [notificationPermission, handleRequestNotificationPermission, showReminderNotification])
 
   function abrirPerfil() {
     setProfileName(nombre)
@@ -315,6 +466,8 @@ export default function App() {
             onPeriodChange={handlePeriodChange}
           />
         )
+      case 'group':
+        return <GroupView user={session.user} userId={session.user.id} />
       case 'summary':
         return (
           <SummaryView
@@ -334,6 +487,12 @@ export default function App() {
             onEditName={abrirPerfil}
             onSelectGroup={handleSelectGroup}
             onNavigate={setView}
+            reminderPrefs={reminderPrefs}
+            onChangeReminderPrefs={updateReminderPrefs}
+            notificationPermission={notificationPermission}
+            notificationPermissionLabel={getReminderPermissionLabel(notificationPermission)}
+            onRequestNotificationPermission={handleRequestNotificationPermission}
+            onTestReminder={handleTestReminder}
           />
         )
     }

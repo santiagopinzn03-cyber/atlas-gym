@@ -1,4 +1,4 @@
-const CACHE_NAME = 'atlas-shell-v2'
+const CACHE_NAME = 'atlas-shell-v3'
 const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.svg', '/icon-512.svg', '/brand/atlas-logo.jpg']
 
 self.addEventListener('install', (event) => {
@@ -17,6 +17,36 @@ self.addEventListener('activate', (event) => {
       .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   )
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const targetView = event.notification?.data?.view || 'workout'
+  const targetUrl = `/?open=${encodeURIComponent(targetView)}`
+
+  event.waitUntil(
+    (async () => {
+      const allClients = await clients.matchAll({ type: 'window', includeUncontrolled: true })
+      for (const client of allClients) {
+        const clientUrl = new URL(client.url)
+        if (clientUrl.origin === self.location.origin) {
+          await client.focus()
+          client.postMessage({ type: 'atlas:open', view: targetView })
+          return
+        }
+      }
+      await clients.openWindow(targetUrl)
+    })(),
+  )
+})
+
+self.addEventListener('message', (event) => {
+  const data = event.data || {}
+  if (data.type === 'atlas:notify' && self.registration?.showNotification) {
+    const title = data.title || 'Atlas'
+    const options = data.options || {}
+    event.waitUntil(self.registration.showNotification(title, options))
+  }
 })
 
 self.addEventListener('fetch', (event) => {
