@@ -41,14 +41,16 @@ function primerNombre(nombre) {
 function Brand({ compact = false }) {
   return (
     <div className="flex items-center gap-3">
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-400/30 bg-gradient-to-br from-sky-400/20 to-cyan-400/5 font-display text-xl font-bold text-cyan-300 shadow-[0_0_28px_-10px_rgba(34,211,238,0.9)]">
-        A
-      </div>
+      <img
+        src="/brand/atlas-logo.jpg"
+        alt=""
+        className="h-9 w-9 shrink-0 rounded-lg object-cover"
+        draggable="false"
+      />
       {!compact && (
-        <div>
-          <p className="font-display text-base font-bold tracking-[0.22em] text-white">ATLAS</p>
-          <p className="text-[9px] uppercase tracking-[0.26em] text-cyan-300/60">Fuerza Pura</p>
-        </div>
+        <span className="font-display text-[15px] font-semibold tracking-[0.12em] text-[#e6e2dd]">
+          Atlas
+        </span>
       )}
     </div>
   )
@@ -61,32 +63,36 @@ function NavButton({ item, active, onClick, compact = false }) {
     <button
       type="button"
       onClick={onClick}
-      className={`group relative flex items-center justify-center gap-3 rounded-xl text-sm font-semibold transition ${
-        compact ? 'flex-1 flex-col gap-1 px-1 py-2 text-[10px]' : 'w-full px-4 py-3'
+      className={`flex items-center justify-center gap-3 rounded-lg text-[13px] font-medium transition-colors duration-150 ${
+        compact ? 'flex-1 flex-col gap-1 px-1 py-2 text-[10px]' : 'w-full px-3 py-2.5'
       } ${
         active
-          ? 'border border-cyan-400/25 bg-cyan-400/10 text-cyan-200'
-          : 'border border-transparent text-slate-500 hover:bg-white/5 hover:text-slate-200'
+          ? 'bg-[#2a2826] text-[#f5f3ef]'
+          : 'text-[#8a8682] hover:bg-[#1d1b1a] hover:text-[#d6d2cd]'
       }`}
+      aria-current={active ? 'page' : undefined}
     >
-      <Icon className={compact ? 'h-5 w-5' : 'h-[18px] w-[18px]'} strokeWidth={active ? 2.2 : 1.8} />
+      <Icon className={compact ? 'h-[18px] w-[18px]' : 'h-[18px] w-[18px]'} strokeWidth={1.6} aria-hidden="true" />
       {item.label}
-      {active && !compact && (
-        <span className="absolute right-3 h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_10px_#67e8f9]" />
-      )}
     </button>
   )
 }
 
 function LoadingScreen() {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-obsidian text-slate-400">
-      <div className="animate-float">
-        <Brand />
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-[#141312] text-[#8a8682]">
+      <div className="flex items-center gap-3">
+        <img
+          src="/brand/atlas-logo.jpg"
+          alt="Atlas"
+          className="h-11 w-11 rounded-lg object-cover"
+          draggable="false"
+        />
+        <span className="font-display text-[18px] font-semibold tracking-[0.12em] text-[#e6e2dd]">Atlas</span>
       </div>
-      <div className="flex items-center gap-2 text-xs tracking-wide">
-        <LoaderCircle className="h-4 w-4 animate-spin text-cyan-300" />
-        Verificando tu sesión…
+      <div className="flex items-center gap-2 text-[13px]">
+        <LoaderCircle className="h-4 w-4 animate-spin text-[#b8d96a]" aria-hidden="true" />
+        Cargando sesión
       </div>
     </div>
   )
@@ -94,15 +100,15 @@ function LoadingScreen() {
 
 function ConfigurationScreen() {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-obsidian px-5 text-slate-300">
-      <div className="glass-strong w-full max-w-lg rounded-3xl p-8">
-        <ShieldAlert className="h-8 w-8 text-amber-300" />
-        <h1 className="mt-6 font-display text-2xl font-bold text-white">Configuración requerida</h1>
-        <p className="mt-3 text-sm leading-relaxed text-slate-400">
+    <div className="flex min-h-dvh items-center justify-center bg-[#141312] px-5 text-[#d6d2cd]">
+      <div className="panel-strong w-full max-w-lg rounded-2xl p-8">
+        <ShieldAlert className="h-7 w-7 text-[#d9b46a]" aria-hidden="true" />
+        <h1 className="mt-6 font-display text-2xl font-semibold text-[#f5f3ef]">Configuración requerida</h1>
+        <p className="mt-3 text-sm leading-relaxed text-[#9a9692]">
           Atlas no muestra datos hasta validar la sesión con Supabase. Configura las variables de
           entorno y vuelve a desplegar la aplicación.
         </p>
-        <div className="mt-6 rounded-xl border border-white/10 bg-black/30 p-4 font-mono text-xs text-cyan-200">
+        <div className="mt-6 rounded-xl border border-[#f5f3ef]/10 bg-[#141312] p-4 font-mono text-xs text-[#b8d96a]">
           VITE_SUPABASE_URL
           <br />
           VITE_SUPABASE_ANON_KEY
@@ -334,17 +340,14 @@ export default function App() {
   }
 
   return (
-    <div className="relative min-h-dvh overflow-x-hidden bg-obsidian text-slate-100">
-      <div className="pointer-events-none fixed inset-0 bg-grid" />
-      <div className="pointer-events-none fixed inset-0 bg-aurora" />
-
+    <div className="relative min-h-dvh overflow-x-hidden bg-[#141312] text-[#e6e2dd]">
       <div className="relative flex min-h-dvh">
-        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-white/5 bg-black/25 px-4 py-6 backdrop-blur-xl lg:flex">
+        <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-[#f5f3ef]/8 bg-[#161514] px-4 py-6 lg:flex">
           <div className="px-2">
             <Brand />
           </div>
 
-          <nav className="mt-10 space-y-1.5">
+          <nav className="mt-10 space-y-1">
             {NAV_ITEMS.map((item) => (
               <NavButton
                 key={item.id}
@@ -356,10 +359,10 @@ export default function App() {
           </nav>
 
           <div className="mt-auto">
-            <div className="glass rounded-2xl p-4">
+            <div className="rounded-xl border border-[#f5f3ef]/8 bg-[#1a1918] p-4">
               <div className="flex items-center gap-3">
-                <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-cyan-400/30 bg-cyan-400/10 text-cyan-200">
-                  <UserRound className="h-5 w-5" />
+                <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#f5f3ef]/10 bg-[#242220] text-[#a8a4a0]">
+                  <UserRound className="h-4 w-4" aria-hidden="true" />
                   {avatarUrl && (
                     <img
                       src={avatarUrl}
@@ -373,58 +376,57 @@ export default function App() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <p className="truncate text-sm font-semibold text-white" title={nombre || 'Atleta'}>
+                    <p className="truncate text-[13px] font-medium text-[#f5f3ef]" title={nombre || 'Atleta'}>
                       {nombre || 'Atleta'}
                     </p>
                     <button
                       type="button"
                       onClick={abrirPerfil}
                       aria-label="Editar nombre"
-                      className="shrink-0 rounded-md p-1 text-slate-500 transition hover:bg-white/10 hover:text-cyan-200"
+                      className="shrink-0 rounded-md p-1 text-[#7a7672] transition-colors hover:bg-[#2a2826] hover:text-[#e6e2dd]"
                     >
-                      <Pencil className="h-3 w-3" />
+                      <Pencil className="h-3 w-3" aria-hidden="true" />
                     </button>
                   </div>
-                  <p className="text-[10px] text-slate-500">Sesión activa</p>
+                  <p className="text-[11px] text-[#7a7672]">Sesión activa</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[11px] font-semibold text-slate-400 transition hover:border-rose-400/30 hover:text-rose-200"
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-[#f5f3ef]/10 bg-transparent px-3 py-2 text-[12px] font-medium text-[#9a9692] transition-colors hover:border-[#f5f3ef]/18 hover:text-[#e6e2dd]"
               >
-                <LogOut className="h-3.5 w-3.5" />
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 Cerrar sesión
               </button>
             </div>
-            <p className="mt-4 text-center text-[9px] tracking-[0.2em] text-slate-700">ATLAS · V 1.0</p>
           </div>
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/5 bg-obsidian/85 px-4 py-3 backdrop-blur-xl lg:hidden">
+          <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#f5f3ef]/8 bg-[#141312]/95 px-4 py-3 backdrop-blur-sm lg:hidden">
             <Brand compact />
             <button
               type="button"
               onClick={handleSignOut}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-400"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#f5f3ef]/10 bg-[#1d1b1a] text-[#9a9692]"
               aria-label="Cerrar sesión"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-4 w-4" aria-hidden="true" />
             </button>
           </header>
 
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12 lg:pt-10">
             {dataLoading && (
-              <div className="mb-5 flex items-center gap-2 text-[11px] text-slate-500">
-                <LoaderCircle className="h-3.5 w-3.5 animate-spin text-cyan-300" />
-                Sincronizando datos…
+              <div className="mb-5 flex items-center gap-2 text-[12px] text-[#8a8682]">
+                <LoaderCircle className="h-3.5 w-3.5 animate-spin text-[#b8d96a]" aria-hidden="true" />
+                Sincronizando datos
               </div>
             )}
 
             {dataError && (
-              <div className="mb-6 flex flex-col gap-3 rounded-xl border border-rose-400/25 bg-rose-500/10 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs text-rose-100">
+              <div className="mb-6 flex flex-col gap-3 rounded-xl border border-[#d97a6a]/25 bg-[#2a1d1b] p-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-[13px] text-[#e8b8ae]">
                   No se pudieron cargar tus datos: {dataError}
                 </p>
                 <button
@@ -434,7 +436,7 @@ export default function App() {
                     setDataError('')
                     setRetryToken((token) => token + 1)
                   }}
-                  className="shrink-0 rounded-lg border border-rose-400/30 px-3 py-1.5 text-[11px] font-semibold text-rose-100 transition hover:bg-rose-400/10"
+                  className="shrink-0 rounded-lg border border-[#f5f3ef]/12 px-3 py-1.5 text-[12px] font-medium text-[#e6e2dd] transition-colors hover:bg-[#332826]"
                 >
                   Reintentar
                 </button>
@@ -444,7 +446,7 @@ export default function App() {
             {renderView()}
           </main>
 
-          <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 flex border-t border-white/10 bg-obsidian/95 px-2 pt-2 backdrop-blur-xl lg:hidden">
+          <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 flex border-t border-[#f5f3ef]/10 bg-[#161514]/96 px-2 pt-2 backdrop-blur-sm lg:hidden">
             {NAV_ITEMS.map((item) => (
               <NavButton
                 key={item.id}
@@ -460,42 +462,39 @@ export default function App() {
 
       {profileOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-5 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-5"
           onClick={() => setProfileOpen(false)}
         >
           <div
-            className="glass-strong w-full max-w-md rounded-3xl p-6"
+            className="panel-strong w-full max-w-md rounded-2xl p-6"
             role="dialog"
             aria-modal="true"
             aria-labelledby="titulo-perfil"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-400/25 bg-cyan-400/10 text-cyan-200">
-              <Pencil className="h-5 w-5" />
-            </div>
-            <h2 id="titulo-perfil" className="mt-5 font-display text-xl font-bold text-white">
-              Editar nombre
+            <h2 id="titulo-perfil" className="font-display text-xl font-semibold text-[#f5f3ef]">
+              Nombre en Atlas
             </h2>
-            <p className="mt-2 text-xs leading-relaxed text-slate-400">
-              Así te saludaremos en tu panel de Atlas.
+            <p className="mt-2 text-[13px] leading-relaxed text-[#9a9692]">
+              Este nombre se muestra en el panel.
             </p>
 
             {profileError && (
-              <p className="mt-4 rounded-lg border border-rose-400/25 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+              <p className="mt-4 rounded-lg border border-[#d97a6a]/25 bg-[#2a1d1b] px-3 py-2 text-[13px] text-[#e8b8ae]">
                 {profileError}
               </p>
             )}
 
             <form onSubmit={handleProfileSubmit} className="mt-5">
               <label className="block">
-                <span className="text-[11px] font-semibold text-slate-400">Nombre completo</span>
+                <span className="text-[12px] font-medium text-[#b8b4b0]">Nombre</span>
                 <input
                   type="text"
                   value={profileName}
                   onChange={(event) => setProfileName(event.target.value)}
                   autoFocus
                   autoComplete="name"
-                  className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-cyan-400/40"
+                  className="mt-1.5 w-full rounded-lg border border-[#f5f3ef]/12 bg-[#141312] px-4 py-3 text-[14px] text-[#f5f3ef] outline-none transition-colors placeholder:text-[#6a6662] focus:border-[#b8d96a]/60"
                 />
               </label>
 
@@ -503,16 +502,16 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setProfileOpen(false)}
-                  className="flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-xs font-semibold text-slate-300 transition hover:text-white"
+                  className="flex-1 rounded-lg border border-[#f5f3ef]/12 bg-transparent px-4 py-3 text-[13px] font-medium text-[#d6d2cd] transition-colors hover:bg-[#2a2826]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={profileSaving}
-                  className="flex-1 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 px-4 py-3 text-xs font-bold text-slate-950 transition hover:brightness-110 disabled:opacity-60"
+                  className="flex-1 rounded-lg bg-[#e6e2dd] px-4 py-3 text-[13px] font-semibold text-[#141312] transition-colors hover:bg-[#f5f3ef] disabled:opacity-60"
                 >
-                  {profileSaving ? 'Guardando…' : 'Guardar nombre'}
+                  {profileSaving ? 'Guardando...' : 'Guardar'}
                 </button>
               </div>
             </form>

@@ -6,42 +6,36 @@ export const MUSCLE_GROUPS = [
     name: 'Pecho',
     icon: Dumbbell,
     exerciseIds: ['press-banca', 'press-inclinado', 'aperturas'],
-    gradient: 'from-sky-400/25 to-cyan-400/5',
   },
   {
     id: 'espalda',
     name: 'Espalda',
     icon: Layers,
     exerciseIds: ['dominadas', 'remo-barra', 'jalon'],
-    gradient: 'from-cyan-400/25 to-sky-400/5',
   },
   {
     id: 'piernas',
     name: 'Piernas',
     icon: Footprints,
     exerciseIds: ['sentadilla', 'peso-muerto', 'zancadas'],
-    gradient: 'from-sky-500/25 to-cyan-500/5',
   },
   {
     id: 'hombros',
     name: 'Hombros',
     icon: Target,
     exerciseIds: ['press-militar', 'elevaciones', 'remo-menton'],
-    gradient: 'from-cyan-300/25 to-sky-500/5',
   },
   {
     id: 'brazos',
     name: 'Brazos',
     icon: Hand,
     exerciseIds: ['curl-biceps', 'fondos', 'curl-martillo'],
-    gradient: 'from-sky-400/20 to-cyan-400/5',
   },
   {
     id: 'core',
     name: 'Core',
     icon: CircleDot,
     exerciseIds: ['plancha', 'abdominales', 'elevacion-piernas'],
-    gradient: 'from-cyan-400/20 to-sky-400/5',
   },
 ]
 
@@ -250,7 +244,7 @@ export function getPeriodBuckets(history = [], period = 'week', monthOffset = 0)
 export function getPeriodBestDay(history = [], period = 'week', monthOffset = 0) {
   return getPeriodBuckets(history, period, monthOffset).reduce(
     (best, bucket) => (bucket.volume > best.volume ? { label: bucket.label, volume: bucket.volume } : best),
-    { label: '—', volume: 0 },
+    { label: '-', volume: 0 },
   )
 }
 
@@ -281,9 +275,9 @@ export function getComparisonLabel(period = 'week', monthOffset = 0) {
 }
 
 export function getSemaphoreLabel(period = 'week', monthOffset = 0) {
-  if (period === 'week') return 'Semáforo semanal'
-  if (period === 'month') return `Semáforo de ${formatPeriodLabel('month', monthOffset).toLowerCase()}`
-  return `Semáforo de ${new Date().getFullYear()}`
+  if (period === 'week') return 'Consistencia semanal'
+  if (period === 'month') return `Consistencia de ${formatPeriodLabel('month', monthOffset).toLowerCase()}`
+  return `Consistencia de ${new Date().getFullYear()}`
 }
 
 export function getPeriodTitle(period = 'week') {

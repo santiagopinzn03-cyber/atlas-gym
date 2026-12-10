@@ -5,9 +5,6 @@ import {
   ChevronRight,
   Flame,
   Pencil,
-  Sparkles,
-  Target,
-  TrendingUp,
   Weight,
 } from 'lucide-react'
 import {
@@ -23,20 +20,12 @@ import {
   getWeekDays,
 } from '../lib/atlasData'
 
-function StatCard({ icon: Icon, label, value, detail, tone = 'cyan' }) {
-  const toneClass = tone === 'amber' ? 'text-amber-300' : tone === 'violet' ? 'text-violet-300' : 'text-cyan-300'
-
+function StatCard({ label, value, detail }) {
   return (
-    <div className="glass glass-interactive rounded-2xl p-5">
-      <div className="flex items-start justify-between">
-        <div className={`rounded-xl bg-white/5 p-2.5 ${toneClass}`}>
-          <Icon className="h-5 w-5" strokeWidth={1.8} />
-        </div>
-        <TrendingUp className="h-4 w-4 text-slate-600" />
-      </div>
-      <p className="mt-5 font-display text-2xl font-bold text-white">{value}</p>
-      <p className="mt-1 text-xs font-medium text-slate-300">{label}</p>
-      <p className="mt-1 text-[11px] text-slate-500">{detail}</p>
+    <div className="panel rounded-2xl p-5">
+      <p className="text-[12px] font-medium text-[#8a8682]">{label}</p>
+      <p className="mt-3 font-display text-2xl font-semibold tracking-tight text-[#f5f3ef] num">{value}</p>
+      <p className="mt-1 text-[12px] text-[#6f6b67]">{detail}</p>
     </div>
   )
 }
@@ -67,88 +56,74 @@ export default function Dashboard({ history, customExercises, firstName, onEditN
     <div className="space-y-8">
       <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-cyan-300/70">
-            Panel de control
+          <p className="text-[12px] font-medium tracking-[0.14em] text-[#8a8682] uppercase">
+            Panel
           </p>
-          <div className="mt-2 flex items-center gap-2">
-            <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Hola, {firstName}
-              <span className="text-cyan-400">.</span>
+          <div className="mt-3 flex items-center gap-2">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-[#f5f3ef] sm:text-4xl">
+              Tu entrenamiento
             </h1>
             <button
               type="button"
               onClick={onEditName}
               aria-label="Editar nombre"
-              className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-slate-500 transition hover:border-cyan-400/30 hover:text-cyan-200"
+              className="rounded-lg border border-[#f5f3ef]/10 bg-transparent p-2 text-[#7a7672] transition-colors hover:border-[#f5f3ef]/18 hover:text-[#e6e2dd]"
             >
-              <Pencil className="h-3.5 w-3.5" />
+              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-400">
-            Hoy es un buen día para superar tu propia memoria. Elige un grupo muscular y empieza.
+          <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-[#9a9692]">
+            {firstName ? `${firstName}, ` : ''}elige un grupo muscular para registrar tu sesión.
           </p>
         </div>
-        <div className="glass inline-flex w-fit items-center gap-2 rounded-full px-4 py-2.5 text-xs text-slate-300">
-          <CalendarDays className="h-4 w-4 text-sky-400" />
+        <div className="inline-flex w-fit items-center gap-2 rounded-lg border border-[#f5f3ef]/10 bg-[#1d1b1a] px-3 py-2 text-[12px] text-[#a8a4a0]">
+          <CalendarDays className="h-4 w-4 text-[#8a8682]" aria-hidden="true" />
           {formatLongDate()}
         </div>
       </header>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         <StatCard
-          icon={Flame}
-          label="Días de racha"
-          value={stats.streak}
-          detail="Constancia imparable"
-          tone="amber"
+          label="Racha"
+          value={`${stats.streak} ${stats.streak === 1 ? 'día' : 'días'}`}
+          detail="Días consecutivos con registro"
         />
         <StatCard
-          icon={Weight}
-          label="Tonelaje semanal"
+          label="Volumen semanal"
           value={`${formatKg(stats.tonnage)} kg`}
-          detail="Volumen acumulado"
+          detail="Suma de peso por repeticiones"
         />
         <StatCard
-          icon={CalendarDays}
           label="Sesiones"
           value={`${stats.sessions}/7`}
-          detail="Esta semana"
-          tone="violet"
+          detail="Días con registro esta semana"
         />
         <StatCard
-          icon={Target}
-          label="Próximo reto"
-          value={history.length ? '+2,5 kg' : '0 kg'}
-          detail={history.length ? 'Incremento sugerido' : 'Registra tu primera serie'}
+          label="Series registradas"
+          value={history.length}
+          detail={history.length ? 'Total en tu historial' : 'Aún no hay registros'}
         />
       </section>
 
       {stats.lastSet && (
-        <section className="glass relative overflow-hidden rounded-3xl p-6 sm:p-7">
-          <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-sky-500/10 blur-3xl" />
-          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <section className="panel rounded-2xl p-6">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-start gap-4">
-              <div className="rounded-2xl border border-cyan-400/25 bg-cyan-400/10 p-3 text-cyan-300">
-                <Sparkles className="h-6 w-6" />
+              <div className="mt-0.5 rounded-lg border border-[#f5f3ef]/10 bg-[#242220] p-2.5 text-[#b8d96a]">
+                <Weight className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
               </div>
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan-300">
-                    Memoria inteligente
-                  </p>
-                  <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-slate-400">
-                    {getDaysAgoLabel(stats.lastSet.created_at)}
-                  </span>
-                </div>
-                <p className="mt-2 font-display text-xl font-bold text-white">
+                <p className="text-[12px] font-medium text-[#8a8682]">
+                  Último registro · {getDaysAgoLabel(stats.lastSet.created_at)}
+                </p>
+                <p className="mt-2 font-display text-xl font-semibold text-[#f5f3ef]">
                   {EXERCISES[stats.lastSet.exercise_id]?.name ?? stats.lastSet.exercise_name}
                 </p>
-                <p className="mt-1 text-sm text-slate-400">
-                  Tu último registro:{' '}
-                  <span className="font-semibold text-sky-300">
-                    {formatKg(stats.lastSet.weight_kg)} kg × {stats.lastSet.reps} repeticiones
+                <p className="mt-2 text-[14px] text-[#a8a4a0]">
+                  <span className="font-medium text-[#e6e2dd] num">
+                    {formatKg(stats.lastSet.weight_kg)} kg × {stats.lastSet.reps} reps
                   </span>
-                  <span className="text-slate-600"> · {lastGroup.name}</span>
+                  <span className="text-[#6f6b67]"> · {lastGroup.name}</span>
                 </p>
               </div>
             </div>
@@ -156,27 +131,27 @@ export default function Dashboard({ history, customExercises, firstName, onEditN
             <button
               type="button"
               onClick={() => onSelectGroup(lastGroup.id)}
-              className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_10px_40px_-12px_rgba(34,211,238,0.9)] transition hover:brightness-110"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#e6e2dd] px-5 py-3 text-[13px] font-semibold text-[#141312] transition-colors hover:bg-[#f5f3ef]"
             >
-              Continuar entrenamiento
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              Continuar con {lastGroup.name.toLowerCase()}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </section>
       )}
 
       <section>
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex items-end justify-between gap-4">
           <div>
-            <h2 className="font-display text-lg font-bold text-white">Elige tu grupo muscular</h2>
-            <p className="mt-1 text-xs text-slate-500">Cada tarjeta carga tu historial automáticamente.</p>
+            <h2 className="font-display text-lg font-semibold text-[#f5f3ef]">Grupos musculares</h2>
+            <p className="mt-1 text-[13px] text-[#8a8682]">Selecciona un grupo para empezar a registrar.</p>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('workout')}
-            className="hidden text-xs font-semibold text-cyan-300 transition hover:text-cyan-200 sm:block"
+            className="hidden text-[13px] font-medium text-[#a8a4a0] transition-colors hover:text-[#e6e2dd] sm:block"
           >
-            Ver entrenamiento actual
+            Ir a entrenar
           </button>
         </div>
 
@@ -188,16 +163,16 @@ export default function Dashboard({ history, customExercises, firstName, onEditN
                 key={group.id}
                 type="button"
                 onClick={() => onSelectGroup(group.id)}
-                className="glass glass-interactive group flex flex-col items-start rounded-2xl p-4 text-left"
+                className="panel panel-interactive group flex flex-col items-start rounded-2xl p-4 text-left"
               >
-                <div className={`rounded-xl bg-gradient-to-br ${group.gradient} p-2.5 text-cyan-200`}>
-                  <Icon className="h-5 w-5" strokeWidth={1.8} />
+                <div className="rounded-lg border border-[#f5f3ef]/8 bg-[#242220] p-2.5 text-[#b8b4b0]">
+                  <Icon className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
                 </div>
-                <p className="mt-5 font-display text-base font-semibold text-white">{group.name}</p>
-                <p className="mt-1 text-[11px] text-slate-500">{contarEjercicios(group)}</p>
-                <div className="mt-4 flex w-full items-center justify-between text-slate-600">
-                  <span className="text-[10px] uppercase tracking-widest">Entrenar</span>
-                  <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:text-cyan-300" />
+                <p className="mt-5 font-display text-[15px] font-medium text-[#f5f3ef]">{group.name}</p>
+                <p className="mt-1 text-[12px] text-[#7a7672]">{contarEjercicios(group)}</p>
+                <div className="mt-4 flex w-full items-center justify-between text-[#6f6b67]">
+                  <span className="text-[11px]">Abrir</span>
+                  <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </div>
               </button>
             )
@@ -205,31 +180,37 @@ export default function Dashboard({ history, customExercises, firstName, onEditN
         </div>
       </section>
 
-      <section className="glass rounded-2xl p-5 sm:p-6">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-sm font-bold text-white">Consistencia de la semana</h2>
-          <p className="text-[11px] text-slate-500">Objetivo diario · 8.000 kg</p>
+      <section className="panel rounded-2xl p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-[15px] font-semibold text-[#f5f3ef]">Esta semana</h2>
+            <p className="mt-1 text-[12px] text-[#7a7672]">Volumen por día. Objetivo de referencia: 8.000 kg.</p>
+          </div>
+          <div className="flex items-center gap-2 text-[12px] text-[#8a8682]">
+            <Flame className="h-4 w-4 text-[#b8d96a]" aria-hidden="true" />
+            <span className="num">{stats.streak}</span> {stats.streak === 1 ? 'día seguido' : 'días seguidos'}
+          </div>
         </div>
-        <div className="mt-5 grid grid-cols-7 gap-2">
+        <div className="mt-6 grid grid-cols-7 gap-2 sm:gap-3">
           {stats.days.map((day) => {
             const volume = stats.volumes[day.key] ?? 0
             const intensity = Math.min(volume / 8000, 1)
             return (
               <div key={day.key} className="flex flex-col items-center gap-2">
-                <span className={`text-[11px] ${day.isToday ? 'font-bold text-cyan-300' : 'text-slate-500'}`}>
+                <span className={`text-[11px] ${day.isToday ? 'font-medium text-[#f5f3ef]' : 'text-[#6f6b67]'}`}>
                   {day.label}
                 </span>
                 <div
-                  className={`flex h-14 w-full items-end justify-center rounded-xl border ${
-                    day.isToday ? 'border-cyan-400/40 bg-cyan-400/5' : 'border-white/5 bg-white/[0.02]'
+                  className={`flex h-16 w-full items-end justify-center rounded-lg border ${
+                    day.isToday ? 'border-[#b8d96a]/35 bg-[#1f221a]' : 'border-[#f5f3ef]/6 bg-[#181716]'
                   }`}
                 >
                   <div
-                    className="w-2/3 rounded-lg bg-gradient-to-t from-sky-600 to-cyan-300 transition-all duration-500"
-                    style={{ height: `${Math.max(intensity * 100, volume > 0 ? 12 : 4)}%`, opacity: volume ? 0.35 + intensity * 0.65 : 0.12 }}
+                    className="w-full max-w-[28px] rounded-t-[4px] bg-[#b8d96a] transition-[height] duration-300"
+                    style={{ height: `${Math.max(intensity * 100, volume > 0 ? 10 : 3)}%`, opacity: volume ? 0.35 + intensity * 0.65 : 0.08 }}
                   />
                 </div>
-                <span className="text-[9px] text-slate-600">{volume ? `${Math.round(volume / 1000)}k` : '—'}</span>
+                <span className="text-[10px] text-[#6f6b67] num">{volume ? `${Math.round(volume / 1000)}k` : '·'}</span>
               </div>
             )
           })}

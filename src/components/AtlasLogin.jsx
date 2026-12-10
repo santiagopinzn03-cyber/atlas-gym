@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BarChart3, Brain, Flame, LoaderCircle, ShieldCheck, Sparkles } from 'lucide-react'
+import { BarChart3, BookOpen, LoaderCircle, TrendingUp } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 
 function GoogleIcon() {
@@ -27,19 +27,19 @@ function GoogleIcon() {
 
 const FEATURES = [
   {
-    icon: Brain,
-    title: 'Memoria inteligente',
-    description: 'Atlas recuerda tu último peso y tus repeticiones por ejercicio.',
-  },
-  {
-    icon: Flame,
-    title: 'Racha imbatable',
-    description: 'Cada sesión suma. La constancia se vuelve parte de tu identidad.',
+    icon: BookOpen,
+    title: 'Registro por ejercicio',
+    description: 'Guarda peso y repeticiones de cada serie. La próxima vez, Atlas carga tu último registro.',
   },
   {
     icon: BarChart3,
-    title: 'Progreso real',
-    description: 'Tonelaje, fuerza y consistencia semana a semana, sin ruido.',
+    title: 'Volumen y constancia',
+    description: 'Consulta tonelaje, sesiones y racha por semana, mes o año.',
+  },
+  {
+    icon: TrendingUp,
+    title: 'Progreso medible',
+    description: 'Compara tu fuerza entre periodos con los datos que ya registraste.',
   },
 ]
 
@@ -155,204 +155,173 @@ export default function AtlasLogin() {
   }
 
   return (
-    <div className="relative min-h-dvh overflow-hidden bg-obsidian text-slate-100">
-      <div className="pointer-events-none absolute inset-0 bg-grid" />
-      <div className="pointer-events-none absolute inset-0 bg-aurora" />
-
-      <div className="relative mx-auto flex min-h-dvh max-w-7xl flex-col px-5 py-6 sm:px-8 lg:px-12">
+    <div className="min-h-dvh bg-[#141312] text-[#e6e2dd]">
+      <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-5 py-6 sm:px-8 lg:px-12">
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-400/30 bg-gradient-to-br from-sky-400/20 to-cyan-400/5 font-display text-xl font-bold text-cyan-300 shadow-[0_0_30px_-8px_rgba(34,211,238,0.8)]">
-              A
-            </div>
-            <div>
-              <p className="font-display text-lg font-bold tracking-[0.24em] text-white">ATLAS</p>
-              <p className="text-[10px] uppercase tracking-[0.3em] text-cyan-300/60">Fuerza Pura</p>
-            </div>
+            <img
+              src="/brand/atlas-logo.jpg"
+              alt=""
+              className="h-9 w-9 shrink-0 rounded-lg object-cover"
+              draggable="false"
+            />
+            <span className="font-display text-[15px] font-semibold tracking-[0.12em] text-[#e6e2dd]">Atlas</span>
           </div>
-          <span className="hidden items-center gap-2 text-xs text-slate-500 sm:flex">
-            <ShieldCheck className="h-4 w-4 text-cyan-400/70" />
-            Sesión segura
-          </span>
+          <span className="hidden text-[12px] text-[#7a7672] sm:block">Registro de entrenamiento</span>
         </header>
 
-        <main className="grid flex-1 items-center gap-12 py-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-20 lg:py-16">
-          <section className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/5 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-300">
-              <Sparkles className="h-3.5 w-3.5" />
-              Entrenamiento inteligente
-            </div>
-
-            <h1 className="mt-7 font-display text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Tu cuerpo recuerda.
-              <br />
-              <span className="shimmer-text">Atlas también.</span>
-            </h1>
-
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg">
-              Entrena con la precisión de un laboratorio. Cada serie queda guardada, cada
-              incremento se sugiere solo y tu progreso deja de ser una intuición.
+        <main className="grid flex-1 items-start gap-12 py-10 lg:grid-cols-[1fr_440px] lg:items-center lg:gap-16 lg:py-16">
+          <section className="max-w-xl">
+            <p className="text-[12px] font-medium tracking-[0.16em] text-[#8a8682] uppercase">
+              Registro de fuerza
             </p>
 
-            <div className="mt-10 grid gap-3 sm:grid-cols-3">
+            <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.1] tracking-tight text-[#f5f3ef] sm:text-5xl">
+              Tus series, con memoria.
+            </h1>
+
+            <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-[#a8a4a0]">
+              Anota peso y repeticiones en cada sesión. Atlas guarda tu historial para que sepas
+              exactamente qué levantar la próxima vez.
+            </p>
+
+            <dl className="mt-10 space-y-6 border-t border-[#f5f3ef]/8 pt-8">
               {FEATURES.map((feature) => {
                 const Icon = feature.icon
                 return (
-                  <div key={feature.title} className="glass rounded-2xl p-4">
-                    <Icon className="h-5 w-5 text-cyan-300" strokeWidth={1.8} />
-                    <p className="mt-4 text-sm font-semibold text-white">{feature.title}</p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{feature.description}</p>
+                  <div key={feature.title} className="flex gap-4">
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#f5f3ef]/8 bg-[#1d1b1a] text-[#b8d96a]">
+                      <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden="true" />
+                    </div>
+                    <div>
+                      <dt className="text-[14px] font-medium text-[#e6e2dd]">{feature.title}</dt>
+                      <dd className="mt-1 text-[13px] leading-relaxed text-[#8a8682]">{feature.description}</dd>
+                    </div>
                   </div>
                 )
               })}
-            </div>
-
-            <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-xs text-slate-500">
-              <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]" />
-                Sincronización en la nube
-              </span>
-              <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_10px_#67e8f9]" />
-                Instalable en móvil
-              </span>
-            </div>
+            </dl>
           </section>
 
-          <section className="mx-auto w-full max-w-md">
-            <div className="glass-strong relative overflow-hidden rounded-3xl p-7 sm:p-9">
-              <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-cyan-400/10 blur-3xl" />
-              <div className="relative">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-sky-400/30 bg-gradient-to-br from-sky-500/25 to-cyan-500/5 font-display text-2xl font-bold text-cyan-200">
-                  A
+          <section className="w-full">
+            <div className="panel-strong rounded-2xl p-7 sm:p-8">
+              <h2 className="font-display text-2xl font-semibold text-[#f5f3ef]">
+                {modo === 'register' ? 'Crear cuenta' : 'Iniciar sesión'}
+              </h2>
+              <p className="mt-2 text-[14px] text-[#8a8682]">
+                {modo === 'register'
+                  ? 'Guarda tu historial de entrenamiento en tu cuenta.'
+                  : 'Entra para ver tu historial y seguir registrando.'}
+              </p>
+
+              {error && (
+                <div className="mt-6 rounded-lg border border-[#d97a6a]/25 bg-[#2a1d1b] px-4 py-3 text-[13px] text-[#e8b8ae]">
+                  {error}
                 </div>
+              )}
 
-                <h2 className="mt-7 font-display text-2xl font-bold text-white">
-                  {modo === 'register' ? 'Crea tu cuenta' : 'Bienvenido de nuevo'}
-                </h2>
-                <p className="mt-2 text-sm text-slate-400">
-                  {modo === 'register'
-                    ? 'Empieza tu historial hoy y deja que Atlas recuerde cada avance.'
-                    : 'Accede para continuar exactamente donde lo dejaste.'}
-                </p>
+              {success && (
+                <div className="mt-6 rounded-lg border border-[#8fb86a]/25 bg-[#1f2a1b] px-4 py-3 text-[13px] text-[#cfe0b8]">
+                  {success}
+                </div>
+              )}
 
-                {error && (
-                  <div className="mt-6 rounded-xl border border-rose-400/25 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
-                    {error}
-                  </div>
-                )}
+              <button
+                type="button"
+                onClick={handleGoogleSignIn}
+                disabled={loading}
+                className="mt-7 flex w-full items-center justify-center gap-3 rounded-lg border border-[#f5f3ef]/12 bg-[#f5f3ef] px-4 py-3 text-[14px] font-medium text-[#1a1918] transition-colors hover:bg-white disabled:opacity-50"
+              >
+                {loading ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <GoogleIcon />}
+                {loading ? 'Conectando...' : 'Continuar con Google'}
+              </button>
 
-                {success && (
-                  <div className="mt-6 rounded-xl border border-emerald-400/25 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
-                    {success}
-                  </div>
-                )}
+              <div className="my-6 flex items-center gap-3 text-[11px] tracking-[0.08em] text-[#6a6662] uppercase">
+                <span className="h-px flex-1 bg-[#f5f3ef]/10" />
+                o con correo
+                <span className="h-px flex-1 bg-[#f5f3ef]/10" />
+              </div>
 
+              <div className="grid grid-cols-2 gap-1 rounded-lg border border-[#f5f3ef]/10 bg-[#141312] p-1">
                 <button
                   type="button"
-                  onClick={handleGoogleSignIn}
-                  disabled={loading}
-                  className="mt-7 flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-white px-4 py-3.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-white"
+                  onClick={() => cambiarModo('login')}
+                  className={`rounded-md px-3 py-2 text-[13px] font-medium transition-colors ${
+                    modo === 'login' ? 'bg-[#2a2826] text-[#f5f3ef]' : 'text-[#7a7672] hover:text-[#d6d2cd]'
+                  }`}
                 >
-                  {loading ? (
-                    <LoaderCircle className="h-5 w-5 animate-spin" />
-                  ) : (
-                    <GoogleIcon />
-                  )}
-                  {loading ? 'Conectando…' : 'Continuar con Google'}
+                  Iniciar sesión
                 </button>
-
-                <div className="my-6 flex items-center gap-3 text-[10px] uppercase tracking-[0.2em] text-slate-600">
-                  <span className="h-px flex-1 bg-white/10" />
-                  o continúa con correo
-                  <span className="h-px flex-1 bg-white/10" />
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/20 p-1">
-                  <button
-                    type="button"
-                    onClick={() => cambiarModo('login')}
-                    className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                      modo === 'login'
-                        ? 'bg-cyan-400/10 text-cyan-200'
-                        : 'text-slate-500 hover:text-slate-200'
-                    }`}
-                  >
-                    Iniciar sesión
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => cambiarModo('register')}
-                    className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                      modo === 'register'
-                        ? 'bg-cyan-400/10 text-cyan-200'
-                        : 'text-slate-500 hover:text-slate-200'
-                    }`}
-                  >
-                    Crear cuenta
-                  </button>
-                </div>
-
-                <form onSubmit={handleCorreoSubmit} className="mt-5 space-y-3">
-                  {modo === 'register' && (
-                    <label className="block">
-                      <span className="text-[11px] font-semibold text-slate-400">Nombre completo</span>
-                      <input
-                        type="text"
-                        value={formulario.nombre}
-                        onChange={(event) => actualizarCampo('nombre', event.target.value)}
-                        placeholder="Tu nombre y apellido"
-                        autoComplete="name"
-                        className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-cyan-400/40"
-                      />
-                    </label>
-                  )}
-
-                  <label className="block">
-                    <span className="text-[11px] font-semibold text-slate-400">Correo electrónico</span>
-                    <input
-                      type="email"
-                      value={formulario.correo}
-                      onChange={(event) => actualizarCampo('correo', event.target.value)}
-                      placeholder="nombre@correo.com"
-                      autoComplete="email"
-                      className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-cyan-400/40"
-                    />
-                  </label>
-
-                  <label className="block">
-                    <span className="text-[11px] font-semibold text-slate-400">Contraseña</span>
-                    <input
-                      type="password"
-                      value={formulario.contrasena}
-                      onChange={(event) => actualizarCampo('contrasena', event.target.value)}
-                      placeholder={modo === 'register' ? 'Mínimo 6 caracteres' : 'Tu contraseña'}
-                      autoComplete={modo === 'register' ? 'new-password' : 'current-password'}
-                      className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-cyan-400/40"
-                    />
-                  </label>
-
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 px-5 py-3.5 text-sm font-bold text-slate-950 shadow-[0_12px_40px_-14px_rgba(34,211,238,0.9)] transition hover:brightness-110 disabled:opacity-60"
-                  >
-                    {loading && <LoaderCircle className="h-4 w-4 animate-spin" />}
-                    {loading ? 'Procesando…' : modo === 'register' ? 'Crear cuenta' : 'Iniciar sesión'}
-                  </button>
-                </form>
-
-                <p className="mt-7 text-center text-[11px] leading-relaxed text-slate-600">
-                  Acceso seguro · Tus datos permanecen privados
-                </p>
+                <button
+                  type="button"
+                  onClick={() => cambiarModo('register')}
+                  className={`rounded-md px-3 py-2 text-[13px] font-medium transition-colors ${
+                    modo === 'register' ? 'bg-[#2a2826] text-[#f5f3ef]' : 'text-[#7a7672] hover:text-[#d6d2cd]'
+                  }`}
+                >
+                  Crear cuenta
+                </button>
               </div>
+
+              <form onSubmit={handleCorreoSubmit} className="mt-5 space-y-4">
+                {modo === 'register' && (
+                  <label className="block">
+                    <span className="text-[12px] font-medium text-[#b8b4b0]">Nombre completo</span>
+                    <input
+                      type="text"
+                      value={formulario.nombre}
+                      onChange={(event) => actualizarCampo('nombre', event.target.value)}
+                      placeholder="Tu nombre"
+                      autoComplete="name"
+                      className="mt-1.5 w-full rounded-lg border border-[#f5f3ef]/12 bg-[#141312] px-4 py-3 text-[14px] text-[#f5f3ef] outline-none transition-colors placeholder:text-[#6a6662] focus:border-[#b8d96a]/60"
+                    />
+                  </label>
+                )}
+
+                <label className="block">
+                  <span className="text-[12px] font-medium text-[#b8b4b0]">Correo electrónico</span>
+                  <input
+                    type="email"
+                    value={formulario.correo}
+                    onChange={(event) => actualizarCampo('correo', event.target.value)}
+                    placeholder="nombre@correo.com"
+                    autoComplete="email"
+                    className="mt-1.5 w-full rounded-lg border border-[#f5f3ef]/12 bg-[#141312] px-4 py-3 text-[14px] text-[#f5f3ef] outline-none transition-colors placeholder:text-[#6a6662] focus:border-[#b8d96a]/60"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-[12px] font-medium text-[#b8b4b0]">Contraseña</span>
+                  <input
+                    type="password"
+                    value={formulario.contrasena}
+                    onChange={(event) => actualizarCampo('contrasena', event.target.value)}
+                    placeholder={modo === 'register' ? 'Mínimo 6 caracteres' : 'Tu contraseña'}
+                    autoComplete={modo === 'register' ? 'new-password' : 'current-password'}
+                    className="mt-1.5 w-full rounded-lg border border-[#f5f3ef]/12 bg-[#141312] px-4 py-3 text-[14px] text-[#f5f3ef] outline-none transition-colors placeholder:text-[#6a6662] focus:border-[#b8d96a]/60"
+                  />
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-[#e6e2dd] px-5 py-3.5 text-[14px] font-semibold text-[#141312] transition-colors hover:bg-[#f5f3ef] disabled:opacity-60"
+                >
+                  {loading && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                  {loading ? 'Procesando...' : modo === 'register' ? 'Crear cuenta' : 'Entrar'}
+                </button>
+              </form>
+
+              <p className="mt-6 text-center text-[12px] leading-relaxed text-[#6a6662]">
+                Tus datos se guardan en tu cuenta.
+              </p>
             </div>
           </section>
         </main>
 
-        <footer className="flex flex-col gap-2 border-t border-white/5 pt-5 text-[11px] text-slate-600 sm:flex-row sm:items-center sm:justify-between">
-          <span>© 2026 Atlas · Sistemas de Entrenamiento</span>
-          <span>Instalable en web y móvil · PWA</span>
+        <footer className="flex flex-col gap-2 border-t border-[#f5f3ef]/8 pt-5 text-[12px] text-[#6a6662] sm:flex-row sm:items-center sm:justify-between">
+          <span>Atlas</span>
+          <span>Registro de entrenamiento</span>
         </footer>
       </div>
     </div>
