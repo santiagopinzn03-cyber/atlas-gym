@@ -52,8 +52,9 @@ function statusDot(value) {
   return 'bg-[#4a4846]'
 }
 
-function RoleBadge({ role }) {
-  if (role !== 'coach') return <span className="text-[11px] text-[#7a7672]">Miembro</span>
+function RoleBadge({ role, groupType }) {
+  const isCoachRole = role === 'coach' && groupType === 'coach'
+  if (!isCoachRole) return <span className="text-[11px] text-[#7a7672]">Integrante</span>
   return (
     <span className="inline-flex items-center gap-1 rounded-md border border-[#b8d96a]/25 bg-[#1f2418] px-2 py-0.5 text-[10px] font-medium tracking-[0.02em] text-[#c9dba3]">
       <Shield className="h-3 w-3" aria-hidden="true" />
@@ -231,7 +232,7 @@ function MemberDetail({ group, me, member, onClose, onRefresh }) {
 
   const isMe = me.id === member.userId
   const canSeeDetail = isMe || group.type === 'amigos' || group.myRole === 'coach' || group.myCanViewDetail
-  const canWriteCoachNote = group.myRole === 'coach' || group.myCanViewDetail
+  const canWriteCoachNote = group.type === 'coach' && group.myRole === 'coach'
   const canManagePermission = group.myRole === 'coach' && group.type === 'coach' && !isMe && member.role !== 'coach'
 
   useEffect(() => {
@@ -328,7 +329,7 @@ function MemberDetail({ group, me, member, onClose, onRefresh }) {
           </button>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <h2 className="font-display text-xl font-semibold text-[#f5f3ef]">{member.name}</h2>
-            <RoleBadge role={member.role} />
+            <RoleBadge role={member.role} groupType={group.type} />
             {isMe && <span className="text-[11px] text-[#7a7672]">(tú)</span>}
           </div>
           <p className="mt-1 text-[12px] text-[#7a7672]">
@@ -428,6 +429,7 @@ function MemberDetail({ group, me, member, onClose, onRefresh }) {
           )}
         </div>
 
+        {group.type === 'coach' && (
         <div>
           <p className="text-[12px] font-medium tracking-[0.06em] text-[#8a8682] uppercase">Indicación del coach</p>
           <div className="mt-4 rounded-xl border border-[#f5f3ef]/8 bg-[#181716] p-4">
@@ -460,6 +462,7 @@ function MemberDetail({ group, me, member, onClose, onRefresh }) {
             )}
           </div>
         </div>
+        )}
       </div>
     </section>
   )
@@ -588,13 +591,14 @@ export default function GroupView({ user, userId }) {
             <span className="rounded-md border border-[#f5f3ef]/10 bg-[#181716] px-2 py-1 text-[11px] text-[#a8a4a0]">
               {group.type === 'coach' ? 'Con coach' : 'Amigos'}
             </span>
-            <RoleBadge role={group.myRole} />
+            <RoleBadge role={group.myRole} groupType={group.type} />
           </div>
           <p className="mt-2 text-[14px] text-[#9a9692]">
             {group.type === 'coach'
               ? 'El coach y los miembros autorizados pueden ver el detalle de entrenamientos.'
               : 'Todos los integrantes pueden ver el detalle del avance del grupo.'}
           </p>
+          <p className="mt-1.5 text-[11px] text-[#6f6b67]">Grupo activo. Para cambiar de grupo, sal de este y crea o únete a otro.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <CopyButton text={group.inviteCode} label={`Código: ${group.inviteCode}`} />
@@ -622,8 +626,8 @@ export default function GroupView({ user, userId }) {
             <span className="text-[12px] text-[#7a7672] num">{members.length} integrantes</span>
           </div>
 
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[620px] text-left">
+          <div className="mt-4 -mx-4 overflow-x-auto overscroll-x-contain px-4 [webkit-overflow-scrolling:touch] sm:-mx-6 sm:px-6">
+            <table className="w-full min-w-[640px] text-left">
               <thead>
                 <tr className="border-b border-[#f5f3ef]/8 text-[11px] tracking-[0.04em] text-[#7a7672] uppercase">
                   <th className="pb-3 pr-3 font-medium">Integrante</th>
@@ -642,7 +646,7 @@ export default function GroupView({ user, userId }) {
                       <td className="py-3 pr-3">
                         <div className="flex items-center gap-2">
                           <span className="text-[13px] font-medium text-[#e6e2dd]">{m.name}{isMe ? ' (tú)' : ''}</span>
-                          <RoleBadge role={m.role} />
+                          <RoleBadge role={m.role} groupType={group.type} />
                         </div>
                       </td>
                       <td className="py-3 pr-3">

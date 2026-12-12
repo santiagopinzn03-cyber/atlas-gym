@@ -386,8 +386,9 @@ begin
   values (_nombre_ok, _tipo_ok, _codigo, auth.uid())
   returning id into _gid;
 
+  -- En "coach" el creador es coach; en "amigos" es un integrante más (par).
   insert into public.miembros_grupo (grupo_id, usuario_id, rol, puede_ver_detalle)
-  values (_gid, auth.uid(), 'coach', true);
+  values (_gid, auth.uid(), case when _tipo_ok = 'coach' then 'coach' else 'miembro' end, true);
 
   insert into public.perfiles (id, nombre)
   values (
